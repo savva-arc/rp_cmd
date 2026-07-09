@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC Project — Документация команд</title>
+    <style>
+        /* Базовые стили и черно-оранжевая палитра */
+        :root {
+            --bg-main: #0a0a0a;
+            --bg-card: #141414;
+            --bg-card-hover: #1c1c1c;
+            --accent-orange: #ff9900;
+            --accent-orange-hover: #e08800;
+            --text-main: #e5e5e5;
+            --text-muted: #888888;
+            --border-color: #262626;
+            --danger-red: #ff3333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* Эффект размытия контента */
+        .content-blur {
+            filter: blur(20px);
+            pointer-events: none;
+            transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Окно 18+ Дисклеймера */
+        .age-gate-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 10, 10, 0.92);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .age-gate-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--accent-orange);
+            border-radius: 8px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        .age-gate-box h2 {
+            color: var(--accent-orange);
+            font-size: 24px;
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .age-gate-box p {
+            color: var(--text-main);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .age-gate-box .notice-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 20px;
+        }
+
+        .age-gate-buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 12px 30px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            width: 50%;
+        }
+
+        .btn-yes {
+            background-color: var(--accent-orange);
+            color: #000000;
+        }
+
+        .btn-yes:hover {
+            background-color: var(--accent-orange-hover);
+            box-shadow: 0 0 15px rgba(255, 153, 0, 0.4);
+        }
+
+        .btn-no {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-no:hover {
+            background-color: #202020;
+            color: var(--text-main);
+        }
+
+        /* Стили основного контента сайта */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        header h1 span {
+            color: #000000;
+            background-color: var(--accent-orange);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 5px;
+            display: inline-block;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* Карточки категорий (Аккордеоны) */
+        .category-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .category-card:hover {
+            border-color: #444444;
+        }
+
+        /* Отдельное выделение для 18+ категории */
+        .category-card.nsfw-card {
+            border-left: 4px solid var(--danger-red);
+        }
+
+        summary {
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+            display: flex;
+            align-items: center;
+        }
+
+        summary:hover {
+            color: var(--accent-orange);
+            background-color: var(--bg-card-hover);
+        }
+
+        /* Таблица команд внутри категории */
+        .commands-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0e0e0e;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .commands-table th, .commands-table td {
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .commands-table th {
+            background-color: #121212;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 25%;
+        }
+
+        /* Подсветка триггера команды */
+        .cmd-trigger {
+            color: var(--accent-orange);
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-weight: bold;
+            font-size: 15px;
+            background-color: rgba(255, 153, 0, 0.08);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 153, 0, 0.15);
+        }
+
+        /* Текст действия команды */
+        .cmd-action {
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ageGate" class="age-gate-overlay">
+        <div class="age-gate-box" style="max-width: 460px; padding: 35px 25px; display: flex; flex-direction: column; gap: 0;">
+            
+            <h2 style="margin-bottom: 15px;">⚠️ Подтверждение возраста</h2>
+            
+            <p style="font-size: 16px; font-weight: 600; margin: 0 0 10px 0; color: var(--text-main);">
+                Для доступа к этой странице вам должно быть полных 18 лет.
+            </p>
+            
+            <p class="notice-desc" style="margin: 0 0 15px 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); text-align: justify;">
+                Данная страница содержит полный перечень команд экосистемы ARC, включая интерактивные ролевые механики категории «Очень пошлые», предназначенные исключительно для совершеннолетних пользователей.
+            </p>
+            
+            <p style="font-size: 11px; color: #888888; text-align: justify; margin: 0 0 20px 0; line-height: 1.4; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                Продолжая использование данной страницы и нажимая кнопку «Да», вы подтверждаете, что достигли возраста 18 (восемнадцати) лет, а также возраста, необходимого для доступа к подобному контенту в соответствии с законодательством вашей юрисдикции. Вы также подтверждаете, что ознакомились и полностью принимаете Пользовательское соглашение, Политику конфиденциальности и иные документы проекта ARC. Если вы не согласны с указанными условиями либо не соответствуете возрастным требованиям, немедленно покиньте данную страницу.
+            </p>
+            
+            <a href="https://savva-arc.github.io/docs/" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #0a0a0a; border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; color: var(--accent-orange); text-decoration: none; font-size: 14px; font-weight: bold; margin-bottom: 25px; transition: all 0.2s ease;" onmouseover="this.style.borderColor='var(--accent-orange)'; this.style.background='#121212';" onmouseout="this.style.borderColor='var(--border-color)'; this.style.background='#0a0a0a';">
+                📄 Документация проекта
+            </a>
+
+            <div class="age-gate-buttons" style="margin-top: 0; width: 100%;">
+                <button class="btn btn-yes" onclick="verifyAge(true)" style="width: 50%;">Да, мне есть 18</button>
+                <button class="btn btn-no" onclick="verifyAge(false)" style="width: 50%;">Нет</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="mainContent" class="content-blur">
+        <div class="container">
+            
+            <header>
+                <h1>ПРОЕКТ<span>ARC</span></h1>
+                <p class="subtitle">Официальный справочник команд и ролевых анимаций</p>
+            </header>
+
+            <main>
+
+                <details class="category-card">
+                    <summary>🎲 Геймификация и Азарт</summary>
+                    <table class="commands-table">
+                        <thead>
+                            <tr>
+                                <th>Команда</th>
+                                <th>Результат в чате</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="cmd-trigger">дуэль</span></td>
+                                <td class="cmd-action">⚔️ {user} вызвал на дуэль {target}. Исход: один лежит в луже крови, второй празднует победу! 🩸🏆</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">украсть</span></td>
+                                <td class="cmd-action">🥷 {user} тихонько подкрался к {target} и вытащил из кармана случайную вещь. 🛍️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">оживить</span></td>
+                                <td class="cmd-action">🪄 {user} совершил древний ритуал и воскресил из мертвых {target}. 🧟✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">тест</span></td>
+                                <td class="cmd-action">🦷 {user} укусил {target} за руку, чтобы проверить его на вкус. 😋</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">монета</span></td>
+                                <td class="cmd-action">🪙 {user} бросил монетку в лицо {target}, проверив его реакцию. ⚡</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">допрос</span></td>
+                                <td class="cmd-action">🔦 {user} направил яркую лампу в лицо {target} и требует всю правду. 🕵️‍♂️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">суд</span></td>
+                                <td class="cmd-action">⚖️ {user} устроил строгий суд над {target} и вынес окончательный приговор. 🔨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">гипноз</span></td>
+                                <td class="cmd-action">🌀 {user} закрутил маятник перед глазами {target}, полностью подчиняя его волю. 😵‍💫</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">гадать</span></td>
+                                <td class="cmd-action">🔮 {user} разложил карты Таро и предсказал ближайшее будущее для {target}. 🃏</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">грабеж</span></td>
+                                <td class="cmd-action">🎭 {user} и {target} надели маски и отправились грабить местный банк. 💰🏦</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+
+                <details class="category-card">
+                    <summary>💥 Боевик, Экшен и Драки</summary>
+                    <table class="commands-table">
+                        <thead>
+                            <tr>
+                                <th>Команда</th>
+                                <th>Результат в чате</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="cmd-trigger">фаталити</span></td>
+                                <td class="cmd-action">💀 {user} провел жесткое фаталити на {target} под крики из Mortal Kombat. 🩸🎮</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ульта</span></td>
+                                <td class="cmd-action">⚡ {user} накопил энергию и всадил свою абсолютную ульту прямо в {target}. 🔋💥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">аура</span></td>
+                                <td class="cmd-action">🌌 {user} высвободил свою королевскую волю, заставив {target} упасть на колени. 👑🧎‍♂️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ярость</span></td>
+                                <td class="cmd-action">🤬 {user} потерял контроль, вошел в режим берсерка и разнес {target} в щепки. 🪓🔥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">иллюзия</span></td>
+                                <td class="cmd-action">👁️ {user} поймал {target} во взгляд и заставив пережить кошмар в гендзюцу. 🌀💤</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">бросок</span></td>
+                                <td class="cmd-action">🥋 {user} поймал {target} на ошибке и технично воткнул спиной в татами. 💥🤼‍♂️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">взрыв</span></td>
+                                <td class="cmd-action">💣 {user} незаметно прикрепил C4 на спину {target} и нажал на детонатор. 💥🏃‍♂️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">стрела</span></td>
+                                <td class="cmd-action">🏹 {user} выстрелил в сердце {target} стрелой Амура, вызвав замешательство. 💘🫣</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">скала</span></td>
+                                <td class="cmd-action">⛰️ {user} со словами «Король умер!» сбросил {target} в темное ущелье. 👑📉</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">киллер</span></td>
+                                <td class="cmd-action">🎯 {user} заказал {target} профессиональному киллеру. 🕶️🔫</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ударить</span></td>
+                                <td class="cmd-action">👊 {user} ударил(а) {target}. 💥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">хрусь</span></td>
+                                <td class="cmd-action">🫵 {user} похрустел(а) костяшками {target}. 🦴✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">пнуть</span></td>
+                                <td class="cmd-action">🥾 {user} пнул(а) поджопника {target}. 💨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">щелбан</span></td>
+                                <td class="cmd-action">🫵 {user} вдарил(а) смачного щелбана в лоб {target}. 🎯💥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">уебать</span></td>
+                                <td class="cmd-action">🤬 {user} уебал(а) {target}. 👊💥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">вмазать</span></td>
+                                <td class="cmd-action">👊 {user} вмазал(а) {target}. 💥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">втащить</span></td>
+                                <td class="cmd-action">🥊 {user} втащил(а) {target}. 💥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">заехать</span></td>
+                                <td class="cmd-action">🤜 {user} заехал(а) по челюсти {target}. 💥🦴</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">пощечина</span></td>
+                                <td class="cmd-action">🖐️ {user} дал(а) пощёчину {target}. 💥👋</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">толкнуть</span></td>
+                                <td class="cmd-action">🫸 {user} толкнул(а) {target}. 💨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">швырнуть</span></td>
+                                <td class="cmd-action">🔄 {user} швырнул(а) {target}. 💥🚀</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">подзатыльник</span></td>
+                                <td class="cmd-action">🫱 {user} зарядил(а) подзатыльник {target}. 👋⚡</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+
+                <details class="category-card">
+                    <summary>🎭 Абсурд, Мемы, Жесты и Тренды</summary>
+                    <table class="commands-table">
+                        <thead>
+                            <tr>
+                                <th>Команда</th>
+                                <th>Результат в чате</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="cmd-trigger">маска</span></td>
+                                <td class="cmd-action">🎭 {user} сорвал маску со своего оппонента, а под ней оказался {target}. 😱</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">рынок</span></td>
+                                <td class="cmd-action">📦 {user} выставил {target} на Авито в раздел б/у вещей с самовывозом. 🛒🚙</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">шаверма</span></td>
+                                <td class="cmd-action">🌯 {user} купил сочную шаверму и разделил её по-братски с {target}. 🤝🤤</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">вода</span></td>
+                                <td class="cmd-action">💦 {user} зашипел и окропил {target} святой водой, изгоняя демонов. ⛪👹</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">носок</span></td>
+                                <td class="cmd-action">🧦 {user} подарил {target} грязный носок, сделав его свободным эльфом. 🧝‍♂️✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">чай</span></td>
+                                <td class="cmd-action">🍵 {user} насильно заварил пуэр и влил в {target} до полного дзена. 🧘‍♂️🔋</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">рабство</span></td>
+                                <td class="cmd-action">⛓️ {user} закрыл {target} в подвале и заставив писать код без единой ошибки. 💻☠️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">сон</span></td>
+                                <td class="cmd-action">💤 {user} нагло своровал весь сон {target}, оставив его засыпать на ходу. 🥱☕</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">кот</span></td>
+                                <td class="cmd-action">🪄 {user} взмахнул палочкой и превратил {target} в пушистого кота. 🐈🐾</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">бригада</span></td>
+                                <td class="cmd-action">🚑 {user} ничего не понял и вызвал пояснительную бригаду для {target}. 🧠❓</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">сиксевен</span></td>
+                                <td class="cmd-action">🔢 {user} заставив {target} бесконечно писать цифру «67» во всех чатах до полного бана. 🚫🔨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">сигма</span></td>
+                                <td class="cmd-action">🤫 {user} приложил палец к губам, кинул оценивающий взгляд на {target} и поправил воображаемый костюм под фонк. 🗿🎧</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">скуф</span></td>
+                                <td class="cmd-action">👴 {user} выдал {target} майку-алкоголичку, банку дешёвого пива и включил стрим по танкам. 🍺🚜</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">альтушка</span></td>
+                                <td class="cmd-action">🖤 {user} насильно покрасил {target} волосы в чёрно-розовый цвет и заставив флексить под музыку. 🎸💅</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ливнуть</span></td>
+                                <td class="cmd-action">🚪 {user} знатно сгорел, бросил наушники в стену и ливнул из катки, оставив {target} вывозить в соло. 🤬🔥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">задонить</span></td>
+                                <td class="cmd-action">💸 {user} закинул последние деньги со школьных обедов на аккаунт {target}, чтобы тот выбил легендарку. 🎒💎</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">стрим</span></td>
+                                <td class="cmd-action">🎥 {user} подрубил стрим, собрал кучу зрителей и вместе с ними начал плотно обозревать кринж {target}. 🍿🫣</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">созвон</span></td>
+                                <td class="cmd-action">📞 {user} вытащил {target} в Дискорд на ночной созвон, чтобы до 4 утра обсуждать сплетни. 🦉💬</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">показать язык</span></td>
+                                <td class="cmd-action">😜 {user} показал(а) язык {target}. 👅</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">кивнуть</span></td>
+                                <td class="cmd-action">👋 {user} одобрительно кивнул(а) {target}. 👌</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">помахать</span></td>
+                                <td class="cmd-action">👋 {user} весело помахал(а) {target}. ✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">поклониться</span></td>
+                                <td class="cmd-action">🙇‍♂️ {user} уважительно поклонился(а) {target}. 🤝</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">пососи</span></td>
+                                <td class="cmd-action">🎤 {user} порекомендовал(а) {target} послушать песню Моргенштерна ПОСОСИ. 🎧🔥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">иди нахуй</span></td>
+                                <td class="cmd-action">🗺️ {user} взял(а) на себя расходы и приобрел(а) для {target} горящую путевку в живописную деревню Хуй (Huay) в перуанских Андах. Приятного путушествия! ⛰️✈️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">чмо</span></td>
+                                <td class="cmd-action">{user} чаем малиновым облил(а) {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">f</span></td>
+                                <td class="cmd-action">🕯️ {user} присоединился к минуте молчания для {target}. Press F to pay respects 🫡 F</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+
+                <details class="category-card">
+                    <summary>🔥 Давление и Доминирование</summary>
+                    <table class="commands-table">
+                        <thead>
+                            <tr>
+                                <th>Команда</th>
+                                <th>Результат в чате</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="cmd-trigger">уничтожить</span></td>
+                                <td class="cmd-action">💥 {user} переиграл {target} как дешевку и уничтожил фактами. 🎯😎</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">игнор</span></td>
+                                <td class="cmd-action">🤫 {user} посмотрел на {target}, развернулся и ушел, оставив его одного. 🚶‍♂️💨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">чс</span></td>
+                                <td class="cmd-action">🚫 {user} временно заблокировал существование {target} в своей голове. 🧠✖️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">извинись</span></td>
+                                <td class="cmd-action">🧎‍♂️ {user} заставил {target} искренне извиниться за свое поведение. 🛐🗣️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">угол</span></td>
+                                <td class="cmd-action">📐 {user} отправил {target} стоять в углу чата и думать над поведением. 😾⏳</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">душнить</span></td>
+                                <td class="cmd-action">💨 {user} включил режим душного эксперта, заставляя {target} задыхаться. 🤓📚</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">тролль</span></td>
+                                <td class="cmd-action">🤡 {user} мастерски развел {target} на эмоции, выставив его клоуном. 🎭😂</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">отчет</span></td>
+                                <td class="cmd-action">😠 {user} скрестил руки на груди и требует внятных объяснений от {target}. 📑🧐</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">факт</span></td>
+                                <td class="cmd-action">⚡ {user} привел настолько мощный аргумент, что {target} просто замолчал. 🤫💯</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">взгляд</span></td>
+                                <td class="cmd-action">😒 {user} окинул {target} максимально пренебрежительным взглядом сверху вниз. 🤨👎</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">позор</span></td>
+                                <td class="cmd-action">🤦‍♂️ {user} вспомнил кринжовый поступок {target} трёхлетней давности, заставив его сгореть от стыда. 🫠🔥</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">база</span></td>
+                                <td class="cmd-action">🤝 {user} внимательно выслушал {target} и торжественно выдал: «Это абсолютная база». 👑🏆</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">рэд флаг</span></td>
+                                <td class="cmd-action">🚩 {user} внимательно изучил поведение {target}, достал огромный красный флаг и начал им махать. 🚨⚠️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">воздухан</span></td>
+                                <td class="cmd-action">🌬️ {user} официально заявляет, что {target} — обычный воздухан и пустомеля. 🤡📢</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+
+                <details class="category-card">
+                    <summary>🥰 Забота, Милота и Дружба</summary>
+                    <table class="commands-table">
+                        <thead>
+                            <tr>
+                                <th>Команда</th>
+                                <th>Результат в чате</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="cmd-trigger">плед</span></td>
+                                <td class="cmd-action">🧺 {user} заботливо завернул {target} в теплый плед и принес какао. ☕✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">звезда</span></td>
+                                <td class="cmd-action">🌌 {user} достал с неба самую яркую звезду и назвал её в честь {target}. ⭐💖</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">музыка</span></td>
+                                <td class="cmd-action">🎧 {user} надел один наушник на {target} и включил любимый трек. 🎶🎵</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">спас</span></td>
+                                <td class="cmd-action">🦸‍♂️ {user} ворвался в жизнь {target} и закрыл за него все горящие дедлайны. 🔥📅</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">топ</span></td>
+                                <td class="cmd-action">👑 {user} официально заявляет, что {target} — лучшее, что есть в этом чате. 💯🏆</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">рядом</span></td>
+                                <td class="cmd-action">🫂 {user} просто молча сел рядом с {target} и подставив свое плечо. 🤍</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">слезы</span></td>
+                                <td class="cmd-action">🥺 {user} аккуратно вытер слезы с лица {target} и подбадривающе улыбнулся. 🩹❤️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ромашка</span></td>
+                                <td class="cmd-action">🌼 {user} заметил, как {target} горит, and протянул ему чай с ромашкой. ☕🧘‍♂️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">котенок</span></td>
+                                <td class="cmd-action">🐈 {user} принес и посадил на колени {target} маленького мурчащего котенка. 🐾🐾</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">краб</span></td>
+                                <td class="cmd-action">🤝 {user} выдал максимально эпичное и крепкое мужское рукопожатие для {target}. 🤜🤛</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">пожать руку</span></td>
+                                <td class="cmd-action">🤝 {user} крепко пожал(а) руку {target}. ✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">похлопать</span></td>
+                                <td class="cmd-action">👋 {user} дружески похлопал(а) {target} по плечу. 👍</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">дать пять</span></td>
+                                <td class="cmd-action">🖐️ {user} дал(а) пять {target}. ⚡</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">подбодрить</span></td>
+                                <td class="cmd-action">👍 {user} подбодрил(а) {target} большим пальцем. ✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">аплодировать</span></td>
+                                <td class="cmd-action">👏 {user} громко поаплодировал(а) {target}. 🎉</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">обнять дружески</span></td>
+                                <td class="cmd-action">🫂 {user} крепко обнял(а) {target} по-дружески. 🤍</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">успокоить</span></td>
+                                <td class="cmd-action">🕊️ {user} нежно успокоил(а) {target}. 🥰</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">погладить по голове</span></td>
+                                <td class="cmd-action">🫳 {user} ласково погладил(а) {target} по голове. 💖</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">погладить</span></td>
+                                <td class="cmd-action">🫳 {user} нежно погладил(а) {target} по головке. 💕</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">обнять</span></td>
+                                <td class="cmd-action">🫂 {user} обнял(а) {target}. ❤️</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">поцеловать</span></td>
+                                <td class="cmd-action">😘 {user} поцеловал(а) {target}. 💋</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">кусь</span></td>
+                                <td class="cmd-action">🦷 {user} укусил(а) {target}. 😋</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">пощекотать</span></td>
+                                <td class="cmd-action">🙌 {user} пощекотал(а) {target}. 😂</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">подмигнуть</span></td>
+                                <td class="cmd-action">😉 {user} подмигнул(а) {target}. ✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">флиртовать</span></td>
+                                <td class="cmd-action">😏 {user} флиртует с {target}. 😏✨</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">шипперить</span></td>
+                                <td class="cmd-action">👩‍❤️‍👨 {user} нарисовал сердечко в блокноте и начал яростно шипперить {target} с кем-то в чате. 💞📝</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">списать</span></td>
+                                <td class="cmd-action">📝 {user} жалобно посмотрел на {target} за секунду до урока, умоляя дать списать. 🥺🙏</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">френдзона</span></td>
+                                <td class="cmd-action">💔 {user} мило улыбнулся и сказал {target}: «Ты мне как лучший друг», разрушив все надежды. 🥀📉</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">чмок</span></td>
+                                <td class="cmd-action">💋 {user} чмокнул(а) в щёчку {target} 🥰✨</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+
+                <details class="category-card nsfw-card">
+                    <summary>⛓️ Очень пошлые (18+)</summary>
+                    <table class="commands-table">
+                        <thead>
+                            <tr>
+                                <th>Команда</th>
+                                <th>Результат в чате</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="cmd-trigger">наказать</span></td>
+                                <td class="cmd-action">⛓️ {user} грубо схватил {target} за волосы, заставляя запрокинуть голову, и прошептал на ухо: «Ты плохо себя ведешь...»</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">на поводок</span></td>
+                                <td class="cmd-action">🖤 {user} застегнул кожаный ошейник на шее {target}, резко дернул за поводок, заставив встать на колени.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">в кресло</span></td>
+                                <td class="cmd-action">👑 {user} высокомерно уселся в кресло, приказав {target} подползти ближе и начать целовать свои туфли.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">выпороть</span></td>
+                                <td class="cmd-action">💥 {user} перевернул {target} к себе на колени и начал наносить хлёсткие, обжигающие шлепки по покрасневшей коже.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">к стене</span></td>
+                                <td class="cmd-action">🔥 {user} резко толкнул {target} спиной к стене, перехватил обе руки над головой и заблокировал чужое тело своим.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ласкать тело</span></td>
+                                <td class="cmd-action">🥵 {user} медленно провел горячими ладонями по бедрам {target}, забираясь под одежду и заставляя крупно вздрогнуть.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">метка</span></td>
+                                <td class="cmd-action">💋 {user} впился в шею {target}, оставляя яркие, багровые отметины и жадно слизывая капли пота.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">связать</span></td>
+                                <td class="cmd-action">🎀 {user} завязал глаза {target} шелковым платком и туго стянул запястья за спиной, лишая контроля и начиная доминировать.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">раздеть догола</span></td>
+                                <td class="cmd-action">✨ {user} медленно, пуговица за пуговицей, снял остатки одежды с {target}, жадно сканируя глазами обнаженное тело.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">оседлать</span></td>
+                                <td class="cmd-action">😈 {user} бесстыдно запрыгнул(а) сверху на бёдра {target}, чувствуя чужое возбуждение, и начал медленно двигаться.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">в горло</span></td>
+                                <td class="cmd-action">🤤 {user} заставив {target} широко открыть рот, грубо толкая свое возбуждение до самого горла, вызывая слезы и спазмы.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">войти</span></td>
+                                <td class="cmd-action">⚡ {user} резко и без предупреждения вошел в {target} на всю длину, срывая с губ громкий, беззащитный стон.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">ускориться</span></td>
+                                <td class="cmd-action">🔥 {user} вбивался в {target} в бешеном, рваном темпе, пока они оба полностью не растворились в похоти.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">куни</span></td>
+                                <td class="cmd-action">👅 {user} раздвинул ноги {target} и припал губами к самому сокровнечному, доводя до неконтролируемой дрожи.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">сзади</span></td>
+                                <td class="cmd-action">🍑 {user} грубо повернул {target} задом, прогнул в пояснице и жестко вошел, крепко сжимая ягодицы ладонями.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">в подушку</span></td>
+                                <td class="cmd-action">🛌 {user} вдавил лицом в подушку {target}, перехватил за талию и начал дико, по-животному обладать его телом.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">насадить</span></td>
+                                <td class="cmd-action">🔥 {user} резко притянул к себе {target} за бедра и до упора насадил на свой раскаленный до предела аппарат.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">внутрь</span></td>
+                                <td class="cmd-action">💦 {user} сделал финальный, глубокий толчок и с хриплым стоном излился глубоко внутрь {target}, заполняя горячим семенем.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">на лицо</span></td>
+                                <td class="cmd-action">💦 {user} резко вытащил свой член и плотной, вязкой струей кончил прямо на лицо, губы и закрытые глаза {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">оргазм</span></td>
+                                <td class="cmd-action">✨ {user} сжал чувствительное место {target} и довел его до мощного, содрогающего всё тело оргазма.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">засосать</span></td>
+                                <td class="cmd-action">💋 {user} засосал(а) {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">в трусики</span></td>
+                                <td class="cmd-action">😏 {user} залез(ла) в трусики к {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">полапать</span></td>
+                                <td class="cmd-action">😈 {user} полапал(а) {target} за интимные места.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">отшлепать</span></td>
+                                <td class="cmd-action">🍑 {user} отшлепал(а) {target} за попку.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">трахнуть</span></td>
+                                <td class="cmd-action">🔞 {user} жёстко трахнул(а) {target} во все дырочки.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">лизнуть</span></td>
+                                <td class="cmd-action">👅 {user} лизнул(а) {target} в интимное место.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">прижать</span></td>
+                                <td class="cmd-action">🥵 {user} прижал(а) {target} к стене и страстно поцеловал(а).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">раздеть</span></td>
+                                <td class="cmd-action">🔥 {user} страстно сорвал(а) одежду с {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">выебать</span></td>
+                                <td class="cmd-action">🥵 {user} выебал(а) {target} до полного изнеможения.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">отыметь</span></td>
+                                <td class="cmd-action">😈 {user} отымел(а) {target} как последнюю сучку.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">вылизать</span></td>
+                                <td class="cmd-action">👅 {user} вылизал(а) {target} до последней капли.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">отсосать</span></td>
+                                <td class="cmd-action">🍆 {user} отсосал(а) у {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">отлизать</span></td>
+                                <td class="cmd-action">🐱 {user} отлизал(а) у {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">изнасиловать</span></td>
+                                <td class="cmd-action">⛓️ {user} жёстко изнасиловал(а) в сладкие дырочки {target}.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="cmd-trigger">сесть на лицо</span></td>
+                                <td class="cmd-action">😈 {user} бесстыдно повалил(а) {target} на лопатки, плавно опустился(а) бёдрами прямо на лицо {target}, полностью перекрывая обзор и заставляя шумно, прерывисто дышать от близости обнажённого тела.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+
+            </main>
+
+            <footer>
+                <p>© 2026 ARC Project. Все права защищены. Использование Сервиса регулируется Пользовательским соглашением.</p>
+            </footer>
+
+        </div>
+    </div>
+
+<script>
+        // ГЛОБАЛЬНАЯ КОНСТАНТА ЮРИДИЧЕСКОЙ ВЕРСИИ
+        // Меняй её (например, на 2, 3, 4), только когда обновляешь правила, оферту или политику.
+        // Добавление новых RP-команд или смена дизайна НЕ требуют изменения этой константы.
+        const AGE_GATE_VERSION = 1;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const savedVersion = localStorage.getItem("arc_age_verified_version");
+
+            // Сравниваем сохранённую версию с текущей
+            if (savedVersion && parseInt(savedVersion, 10) === AGE_GATE_VERSION) {
+                // Версии совпадают — тихо пускаем пользователя без показа шторки
+                document.getElementById("ageGate").style.display = "none";
+                document.getElementById("mainContent").classList.remove("content-blur");
+                document.getElementById("mainContent").style.pointerEvents = "auto";
+            } else {
+                // Версии нет или она устарела — жестко держим шторку активной
+                document.getElementById("ageGate").style.display = "flex";
+            }
+        });
+
+        function verifyAge(isAdult) {
+            if (isAdult) {
+                localStorage.setItem("arc_age_verified_version", AGE_GATE_VERSION);
+                
+                const gate = document.getElementById("ageGate");
+                gate.style.opacity = "0";
+                setTimeout(() => gate.style.display = "none", 500);
+                
+                const content = document.getElementById("mainContent");
+                content.classList.remove("content-blur");
+                content.style.pointerEvents = "auto";
+            } else {
+                // ЖЕСТКАЯ БЛОКИРОВКА: мгновенно очищаем страницу
+                document.body.innerHTML = "<div style='color:#ff9900; text-align:center; margin-top:20vh; font-family:sans-serif; font-weight:bold;'>Пожалуйста подождите... Перенаправление...</div>";
+                
+                // 1. Проверяем, есть ли откуда возвращаться назад в истории браузера
+                if (document.referrer && window.history.length > 1) {
+                    window.history.back(); // Выкидываем пользователя на предыдущую страницу
+                } else {
+                    // 2. Если вкладка была пустая/новая, уводим на запасной ресурс через полсекунды
+                    setTimeout(() => {
+                        window.location.href = "https://yandex.ru"; 
+                    }, 500);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
